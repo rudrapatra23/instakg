@@ -1,0 +1,34 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795956512887,
+      "tag": "0000_clumsy_bulldozer",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795958625856,
+      "tag": "0001_redundant_arachne",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795960569465,
+      "tag": "0002_create_instagram_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795963591288,
+      "tag": "0003_abnormal_randall",
+      "breakpoints": true
+    }
+  ]
+}
