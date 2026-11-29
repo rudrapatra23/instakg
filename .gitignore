@@ -1,5 +1,14 @@
-# Claude local instructions
-CLAUDE.md
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and builds
+node_modules/
+dist/
 
 # Supabase temporary files
 supabase/.temp/
+
+# Claude instructions
+CLAUDE.md
