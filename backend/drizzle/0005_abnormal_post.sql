@@ -1,0 +1,1 @@
+ALTER TABLE "automation_rules" ADD COLUMN "selected_media_ids" text[] DEFAULT '{}' NOT NULL;

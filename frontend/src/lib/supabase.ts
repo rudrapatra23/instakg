@@ -2,7 +2,11 @@ import { createClient } from '@supabase/supabase-js';
 
 declare global {
   interface Window {
-    __env__?: { SUPABASE_URL?: string; SUPABASE_KEY?: string };
+    __env__?: {
+      SUPABASE_URL?: string;
+      SUPABASE_KEY?: string;
+      BUN_PUBLIC_API_URL?: string;
+    };
   }
 }
 

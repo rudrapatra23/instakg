@@ -1,6 +1,5 @@
 import { Hono } from 'hono'
-import { eq, and } from 'drizzle-orm'
-
+import { eq, and, desc } from 'drizzle-orm'
 import { db } from '../db'
 import { instagramAccounts, instagramConnections } from '../db/schema'
 import { authMiddleware, type AuthEnv } from '../middleware/auth'
@@ -63,7 +62,7 @@ instagram.get('/', async (c) => {
               profile_picture_url = metaData.profile_picture_url ?? null
               displayName = metaData.name ?? null
               followers_count = metaData.followers_count ?? null
-              follows_count = metaData.follows_count ?? null
+              follows_count = metaData.follows_count ?? null  
               media_count = metaData.media_count ?? null
             }
           }
@@ -93,6 +92,92 @@ instagram.get('/', async (c) => {
   return c.json({
     accounts: enrichedAccounts,
   })
+})
+
+
+// Get Instagram posts and reels for a connected account
+instagram.get('/:id/media', async (c) => {
+  const user = c.get('user')
+  const accountId = c.req.param('id')
+  const after = c.req.query('after')
+
+  // 1. Find the account and verify ownership
+  const [account] = await db
+    .select({
+      id: instagramAccounts.id,
+      instagramUserId: instagramAccounts.instagramUserId,
+      connectionId: instagramAccounts.connectionId,
+    })
+    .from(instagramAccounts)
+    .where(
+      and(
+        eq(instagramAccounts.id, accountId),
+        eq(instagramAccounts.userId, user.id)
+      )
+    )
+    .limit(1)
+
+  if (!account) {
+    return c.json({ error: 'Instagram account not found' }, 404)
+  }
+
+  if (!account.connectionId) {
+    return c.json({ error: 'Instagram connection not found' }, 404)
+  }
+
+  // 2. Retrieve the encrypted access token
+  const [connection] = await db
+    .select({
+      encryptedAccessToken: instagramConnections.encryptedAccessToken,
+    })
+    .from(instagramConnections)
+    .where(eq(instagramConnections.id, account.connectionId))
+    .limit(1)
+
+  if (!connection?.encryptedAccessToken) {
+    return c.json({ error: 'Access token not found' }, 401)
+  }
+
+  try {
+    // 3. Decrypt the token
+    const token = decryptToken(connection.encryptedAccessToken)
+
+    // 4. Build the Meta API request
+    const metaUrl = new URL(
+      `https://graph.facebook.com/v21.0/${account.instagramUserId}/media`
+    )
+
+    metaUrl.searchParams.set(
+      'fields',
+      'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp'
+    )
+    metaUrl.searchParams.set('limit', '20')
+    metaUrl.searchParams.set('access_token', token)
+
+    if (after) {
+      metaUrl.searchParams.set('after', after)
+    }
+
+    // 5. Request media from Meta
+    const response = await fetch(metaUrl)
+    const data = await response.json()
+
+    if (!response.ok) {
+      console.error('Meta media API error:', data)
+      return c.json(
+        { error: data.error?.message ?? 'Failed to fetch Instagram media' },
+        response.status as 400
+      )
+    }
+
+    return c.json({
+      media: data.data ?? [],
+      paging: data.paging ?? null,
+    })
+  } catch (error) {
+    console.error('Instagram media fetch error:', error)
+    return c.json({ error: 'Failed to fetch Instagram media' }, 500)
+  }
 })
 
 // Disconnect an Instagram account

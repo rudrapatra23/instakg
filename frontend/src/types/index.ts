@@ -18,6 +18,16 @@ export interface InstagramAccount {
   tokenExpiresInDays?: number;
 }
 
+export interface InstagramMedia {
+  id: string;
+  caption?: string;
+  media_type: 'IMAGE' | 'VIDEO' | 'CAROUSEL_ALBUM';
+  media_url?: string;
+  thumbnail_url?: string;
+  permalink: string;
+  timestamp: string;
+}
+
 export interface AutomationRule {
   id: string;
   name: string;
@@ -25,6 +35,7 @@ export interface AutomationRule {
   matchType: 'contains' | 'exact';
   postScope: 'all' | 'specific';
   postTitle?: string;
+  selectedMediaIds?: string[];
   replyDmMessage: string;
   publicCommentReply?: string;
   autoLikeComment: boolean;

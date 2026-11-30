@@ -1,10 +1,10 @@
 import axios from 'axios';
 import { supabase } from './supabase';
 
-// Resolve API base URL from Vite env, window.__env__, or default to http://localhost:3001
+// Resolve API base URL from Bun public env, window.__env__, or default to http://localhost:3001
 const API_URL =
-  (typeof window !== 'undefined' && (window as any).__env__?.VITE_API_URL) ||
-  (typeof process !== 'undefined' && process.env?.VITE_API_URL) ||
+  (typeof process !== 'undefined' && process.env?.BUN_PUBLIC_API_URL) ||
+  (typeof window !== 'undefined' && window.__env__?.BUN_PUBLIC_API_URL) ||
   'http://localhost:3001';
 
 export const api = axios.create({
