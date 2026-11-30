@@ -10,7 +10,7 @@ import {
   MessageSquare,
   Sparkles,
 } from 'lucide-react';
-import { ActivityLog } from '../../types';
+import type { ActivityLog } from '../../types';
 
 interface ActivityLogsViewProps {
   logs: ActivityLog[];
@@ -47,7 +47,7 @@ export const ActivityLogsView: React.FC<ActivityLogsViewProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `instakg-activity-logs-${Date.now()}.csv`;
+    a.download = `chatty-activity-logs-${Date.now()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };

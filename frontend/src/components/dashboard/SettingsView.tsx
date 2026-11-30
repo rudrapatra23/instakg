@@ -23,7 +23,7 @@ export const SettingsView: React.FC = () => {
   const [saved, setSaved] = useState(false);
 
   const webhookUrl = 'https://moaning-bullish-gruffly.ngrok-free.dev/api/instagram/callback';
-  const verifyToken = 'instakg_token_live_77189a87d60';
+  const verifyToken = 'chatty_token_live_77189a87d60';
 
   const handleCopy = () => {
     navigator.clipboard.writeText(webhookUrl);

@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { Sidebar, TabType } from "./Sidebar";
+import { Sidebar, type TabType } from "./Sidebar";
 import { DashboardOverview } from "./DashboardOverview";
 import { AutomationsManager } from "./AutomationsManager";
 import { ActivityLogsView } from "./ActivityLogsView";
 import { InstagramAccountView } from "./InstagramAccountView";
 import { SettingsView } from "./SettingsView";
-import { InstagramAccount, AutomationRule, DashboardStats } from "../../types";
+import type { InstagramAccount, AutomationRule, DashboardStats } from "../../types";
 import { api } from "../../lib/api";
 import { Menu, CheckCircle2 } from "lucide-react";
 import { InstagramIcon } from "../ui/InstagramIcon";

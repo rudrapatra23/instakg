@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { api } from '../../lib/api';
-import { InstagramAccount } from '../../types';
+import type { InstagramAccount } from '../../types';
 import { Check, ArrowRight, ShieldCheck, Sparkles, Loader2, AlertCircle } from 'lucide-react';
 import { InstagramIcon } from '../ui/InstagramIcon';
 
@@ -62,10 +62,10 @@ export const InstagramOnboarding: React.FC<InstagramOnboardingProps> = ({
       <header className="relative z-20 w-full px-6 py-4 flex items-center justify-between border-b-2 border-black/10">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 bg-black text-white flex items-center justify-center font-editorial text-lg tracking-wider border-2 border-black">
-            IK
+            CY
           </div>
           <span className="font-editorial text-2xl tracking-tight uppercase text-black">
-            INSTAKG
+            CHATTY
           </span>
           <span className="ml-2 hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-black text-white border border-black">
             Automations 2.0
@@ -235,7 +235,7 @@ export const InstagramOnboarding: React.FC<InstagramOnboardingProps> = ({
 
       {/* Footer minimal info */}
       <footer className="relative z-20 py-4 px-6 text-center text-[11px] font-bold uppercase tracking-wider text-black/60">
-        InstaKG Automation Co. • Meta Graph API Compliant • Zero Spam Guarantee
+        Chatty Automation Co. • Meta Graph API Compliant • Zero Spam Guarantee
       </footer>
     </div>
   );

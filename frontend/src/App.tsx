@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import HomePage from './pages/HomePage';
 import AuthPage from './pages/AuthPage';
 import { InstagramOnboarding } from './components/onboarding/InstagramOnboarding';
 import { DashboardLayout } from './components/dashboard/DashboardLayout';
 import { supabase } from './lib/supabase';
 import { api } from './lib/api';
-import { InstagramAccount } from './types';
+import type { InstagramAccount } from './types';
 import { Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 
 export function App() {
@@ -13,6 +14,10 @@ export function App() {
   const [loadingSession, setLoadingSession] = useState(true);
   const [loadingAccounts, setLoadingAccounts] = useState(false);
   const [accountError, setAccountError] = useState<string | null>(null);
+
+  // Navigation state: 'home' | 'auth' | 'app'
+  const [currentView, setCurrentView] = useState<'home' | 'auth' | 'app'>('home');
+  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signup');
 
   // Fetch real connected Instagram accounts from backend GET /api/instagram-accounts
   const fetchInstagramAccounts = useCallback(async () => {
@@ -23,7 +28,7 @@ export function App() {
       const response = await api.get<{ accounts: InstagramAccount[] }>('/api/instagram-accounts');
       const accounts = response.data?.accounts || [];
 
-      if (accounts.length > 0) {
+      if (accounts.length > 0 && accounts[0]) {
         // Use real connected Instagram account from backend database
         setInstagramAccount(accounts[0]);
       } else {
@@ -51,6 +56,7 @@ export function App() {
             id: data.session.user.id,
             email: data.session.user.email || 'user@example.com',
           });
+          setCurrentView('app');
         }
       } catch (err) {
         console.warn('Supabase getSession check:', err);
@@ -68,9 +74,11 @@ export function App() {
           id: session.user.id,
           email: session.user.email || 'user@example.com',
         });
+        setCurrentView('app');
       } else if (!session && isMounted) {
         setUser(null);
         setInstagramAccount(null);
+        setCurrentView('home');
       }
     });
 
@@ -95,6 +103,7 @@ export function App() {
     }
     setUser(null);
     setInstagramAccount(null);
+    setCurrentView('home');
   };
 
   const handleDisconnectInstagram = async () => {
@@ -116,18 +125,60 @@ export function App() {
       <div className="min-h-screen bg-[#F6C8B5] flex items-center justify-center font-editorial text-2xl uppercase tracking-wider text-black">
         <div className="p-6 bg-white border-2 border-black shadow-[4px_4px_0px_0px_#000] flex items-center gap-3">
           <Loader2 className="w-6 h-6 animate-spin text-[#D0181E]" />
-          <span>INITIALIZING INSTAKG...</span>
+          <span>INITIALIZING CHATTY...</span>
         </div>
       </div>
     );
   }
 
-  // 1. Not authenticated: show Supabase AuthPage
-  if (!user) {
-    return <AuthPage onSuccess={(u) => setUser(u)} />;
+  // 1. User is viewing Public Homepage
+  if (currentView === 'home') {
+    return (
+      <HomePage
+        isAuthenticated={!!user}
+        userEmail={user?.email}
+        onGetStarted={() => {
+          setAuthMode('signup');
+          setCurrentView('auth');
+        }}
+        onSignIn={() => {
+          setAuthMode('signin');
+          setCurrentView('auth');
+        }}
+        onGoToDashboard={() => setCurrentView('app')}
+      />
+    );
   }
 
-  // 2. Loading real accounts from backend: show clean loading state
+  // 2. User is viewing Auth Page (Sign In / Sign Up)
+  if (currentView === 'auth') {
+    return (
+      <AuthPage
+        initialMode={authMode}
+        onBackToHome={() => setCurrentView('home')}
+        onSuccess={(u) => {
+          setUser(u);
+          setCurrentView('app');
+        }}
+      />
+    );
+  }
+
+  // 3. Unauthenticated trying to view app: fallback to AuthPage
+  if (!user) {
+    return (
+      <AuthPage
+        initialMode="signin"
+        onBackToHome={() => setCurrentView('home')}
+        onSuccess={(u) => {
+          setUser(u);
+          setCurrentView('app');
+        }}
+      />
+    );
+  }
+
+  // 4. Loading real accounts from backend: show clean loading state
   if (loadingAccounts && !instagramAccount) {
     return (
       <div className="min-h-screen bg-[#F6C8B5] flex items-center justify-center font-editorial text-xl uppercase tracking-wider text-black">
@@ -140,7 +191,7 @@ export function App() {
     );
   }
 
-  // 3. API Error loading accounts: show error state with retry button
+  // 5. API Error loading accounts: show error state with retry button
   if (accountError && !instagramAccount) {
     return (
       <div className="min-h-screen bg-[#F6C8B5] flex items-center justify-center p-4">
@@ -170,7 +221,7 @@ export function App() {
     );
   }
 
-  // 4. Authenticated but Instagram not connected yet:
+  // 6. Authenticated but Instagram not connected yet:
   // Hide dashboard and sidebar. Show bold editorial Instagram connection page.
   if (!instagramAccount) {
     return (
@@ -181,7 +232,7 @@ export function App() {
     );
   }
 
-  // 5. Instagram connected:
+  // 7. Instagram connected:
   // Show full dashboard with sidebar: Dashboard, Automations, Activity Logs, Instagram Account, Settings
   return (
     <DashboardLayout

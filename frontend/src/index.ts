@@ -12,7 +12,7 @@ const server = serve({
     "/api/hello": {
       async GET() {
         return Response.json({
-          message: "Hello from InstaKG!",
+          message: "Hello from Chatty!",
           method: "GET",
         });
       },

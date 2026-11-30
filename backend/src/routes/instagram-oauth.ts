@@ -30,7 +30,7 @@ const GRANTED_SCOPES = [
   "instagram_manage_messages",
 ];
 
-// Start OAuth. This route requires a logged-in InstaKG user.
+// Start OAuth. This route requires a logged-in Chatty user.
 instagramOauth.get("/connect", authMiddleware, async (c) => {
   const user = c.get("user");
 

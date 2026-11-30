@@ -1,13 +1,19 @@
 import React, { useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { Sparkles, ArrowRight, Lock, Mail } from 'lucide-react';
+import { ArrowRight, Lock, Mail, ArrowLeft } from 'lucide-react';
 
 interface AuthPageProps {
   onSuccess?: (user: { id: string; email: string }) => void;
+  initialMode?: 'signin' | 'signup';
+  onBackToHome?: () => void;
 }
 
-export default function AuthPage({ onSuccess }: AuthPageProps) {
-  const [isSignUp, setIsSignUp] = useState(false);
+export default function AuthPage({
+  onSuccess,
+  initialMode = 'signin',
+  onBackToHome,
+}: AuthPageProps) {
+  const [isSignUp, setIsSignUp] = useState(initialMode === 'signup');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -58,16 +64,28 @@ export default function AuthPage({ onSuccess }: AuthPageProps) {
       <header className="relative z-20 w-full px-6 py-4 flex items-center justify-between border-b-2 border-black/10">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 bg-black text-white flex items-center justify-center font-editorial text-lg border-2 border-black">
-            IK
+            CY
           </div>
           <span className="font-editorial text-2xl tracking-tight uppercase text-black">
-            INSTAKG
+            CHATTY
           </span>
         </div>
 
-        <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 bg-black text-white border border-black">
-          Supabase Protected
-        </span>
+        <div className="flex items-center gap-3">
+          {onBackToHome && (
+            <button
+              type="button"
+              onClick={onBackToHome}
+              className="px-3 py-1 bg-white text-black text-xs font-black uppercase tracking-wider border-2 border-black hover:bg-neutral-100 flex items-center gap-1.5 transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to Homepage</span>
+            </button>
+          )}
+          <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 bg-black text-white border border-black">
+            Supabase Protected
+          </span>
+        </div>
       </header>
 
       {/* Editorial Watermark Giant Letters */}
@@ -178,7 +196,7 @@ export default function AuthPage({ onSuccess }: AuthPageProps) {
 
       {/* Footer */}
       <footer className="relative z-20 py-4 px-6 text-center text-[11px] font-bold uppercase tracking-wider text-black/60">
-        InstaKG • Secure Supabase Authentication
+        Chatty • Secure Supabase Authentication
       </footer>
     </div>
   );

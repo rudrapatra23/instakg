@@ -12,7 +12,7 @@ import {
   Inbox,
   Workflow,
 } from 'lucide-react';
-import { DashboardStats, AutomationRule, ActivityLog, InstagramAccount } from '../../types';
+import type { DashboardStats, AutomationRule, ActivityLog, InstagramAccount } from '../../types';
 
 interface DashboardOverviewProps {
   stats: DashboardStats;
@@ -160,7 +160,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             SIMULATE AN INSTAGRAM COMMENT TO @{account?.username || 'ACCOUNT'}
           </h2>
           <p className="text-xs font-bold uppercase tracking-wider text-black/70 mb-4">
-            Test how InstaKG catches keywords and triggers direct messages in real time.
+            Test how Chatty catches keywords and triggers direct messages in real time.
           </p>
 
           <form onSubmit={handleRunSimulation} className="space-y-3">

@@ -9,7 +9,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { InstagramIcon } from '../ui/InstagramIcon';
-import { InstagramAccount } from '../../types';
+import type { InstagramAccount } from '../../types';
 
 export type TabType = 'dashboard' | 'automations' | 'logs' | 'account' | 'settings';
 

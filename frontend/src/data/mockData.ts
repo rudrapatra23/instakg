@@ -1,4 +1,4 @@
-import { AutomationRule, ActivityLog, DashboardStats } from '../types';
+import type { AutomationRule, ActivityLog, DashboardStats } from '../types';
 
 export const INITIAL_AUTOMATIONS: AutomationRule[] = [];
 

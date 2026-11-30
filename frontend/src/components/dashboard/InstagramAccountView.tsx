@@ -10,7 +10,7 @@ import {
   Hash,
 } from 'lucide-react';
 import { InstagramIcon } from '../ui/InstagramIcon';
-import { InstagramAccount } from '../../types';
+import type { InstagramAccount } from '../../types';
 
 interface InstagramAccountViewProps {
   account: InstagramAccount | null;

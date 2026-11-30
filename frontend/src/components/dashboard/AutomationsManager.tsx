@@ -7,7 +7,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { AutomationRule } from "../../types";
+import type { AutomationRule } from "../../types";
 
 interface AutomationsManagerProps {
   accountId: string;
