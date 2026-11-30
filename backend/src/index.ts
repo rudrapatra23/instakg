@@ -7,11 +7,19 @@ import automations from './routes/automations'
 
 const app = new Hono<AuthEnv>();
 
-// Enable CORS for frontend
+// Enable CORS for frontend.
+// FRONTEND_URL is read from the environment so the Docker / production build
+// can pass the real public origin without changing source code.
+const allowedOrigins = [
+  "http://localhost:3000",
+  "http://127.0.0.1:3000",
+  ...(process.env.FRONTEND_URL ? [process.env.FRONTEND_URL] : []),
+];
+
 app.use(
   "*",
   cors({
-    origin: ["http://localhost:3000", "http://127.0.0.1:3000"],
+    origin: allowedOrigins,
     allowHeaders: ["Authorization", "Content-Type", "Accept"],
     allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     exposeHeaders: ["Content-Length"],

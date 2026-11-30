@@ -1,0 +1,64 @@
+# =============================================================================
+# docker-compose.yml — Chatty Instagram Automation Platform
+# =============================================================================
+#
+# Usage:
+#   1. Copy .env.example → .env  (at the repo root) and fill in every value.
+#   2. docker compose up --build
+#
+# Services:
+#   backend   → Bun/Hono API  → http://localhost:3001
+#   frontend  → Nginx SPA     → http://localhost:3000
+# =============================================================================
+
+services:
+
+  # ── Backend (Hono / Bun) ───────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      # Postgres / Supabase
+      DATABASE_URL:                 ${DATABASE_URL}
+      SUPABASE_URL:                 ${SUPABASE_URL}
+      SUPABASE_PUBLISHABLE_KEY:     ${SUPABASE_PUBLISHABLE_KEY}
+      SUPABASE_SECRET_KEY:          ${SUPABASE_SECRET_KEY}
+      SUPABASE_JWKS_URL:            ${SUPABASE_JWKS_URL}
+      # Meta / Instagram OAuth
+      META_APP_ID:                  ${META_APP_ID}
+      META_APP_SECRET:              ${META_APP_SECRET}
+      META_LOGIN_CONFIG_ID:         ${META_LOGIN_CONFIG_ID}
+      META_REDIRECT_URI:            ${META_REDIRECT_URI}
+      META_API_VERSION:             ${META_API_VERSION:-v27.0}
+      # Security
+      TOKEN_ENCRYPTION_KEY:         ${TOKEN_ENCRYPTION_KEY}
+      # CORS — set to the public URL of the frontend in production
+      FRONTEND_URL:                 ${FRONTEND_URL:-http://localhost:3000}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3001/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # ── Frontend (Nginx static SPA) ────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # These are baked into the JS bundle at build time
+        BUN_PUBLIC_SUPABASE_URL:            ${BUN_PUBLIC_SUPABASE_URL}
+        BUN_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${BUN_PUBLIC_SUPABASE_PUBLISHABLE_KEY}
+        # Point at the backend — change to your domain in production
+        BUN_PUBLIC_API_URL:                 ${BUN_PUBLIC_API_URL:-http://localhost:3001}
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy

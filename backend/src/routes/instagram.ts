@@ -1,9 +1,71 @@
 import { Hono } from 'hono'
-import { eq, and, desc } from 'drizzle-orm'
+import { eq, and } from 'drizzle-orm'
 import { db } from '../db'
 import { instagramAccounts, instagramConnections } from '../db/schema'
 import { authMiddleware, type AuthEnv } from '../middleware/auth'
 import { decryptToken } from '../services/token-encryption'
+
+// ---------------------------------------------------------------------------
+// Meta Graph API response shapes
+// ---------------------------------------------------------------------------
+
+/** Fields returned by GET /{ig-user-id}?fields=id,username,name,… */
+interface MetaProfileResponse {
+  id: string
+  username?: string
+  name?: string
+  profile_picture_url?: string
+  followers_count?: number
+  follows_count?: number
+  media_count?: number
+}
+
+/** A single media object from the /{ig-user-id}/media edge */
+interface MetaMediaItem {
+  id: string
+  caption?: string
+  media_type?: string
+  media_url?: string
+  thumbnail_url?: string
+  permalink?: string
+  timestamp?: string
+}
+
+/** Paging cursor object returned alongside paginated results */
+interface MetaPaging {
+  cursors?: { before?: string; after?: string }
+  next?: string
+  previous?: string
+}
+
+/** Error object Meta may return in a non-2xx (or 2xx error) body */
+interface MetaErrorBody {
+  error?: { message?: string; type?: string; code?: number }
+}
+
+/** Response from GET /{ig-user-id}/media */
+interface MetaMediaResponse extends MetaErrorBody {
+  data?: MetaMediaItem[]
+  paging?: MetaPaging
+}
+
+// ---------------------------------------------------------------------------
+// Type-safe JSON parser for Meta API fetch calls
+// ---------------------------------------------------------------------------
+
+/** Parse a fetch Response body and narrow it to T.
+ *  Throws if the response body cannot be parsed as JSON.
+ *  T must be a plain object type; the caller is responsible for
+ *  only passing a T that accurately reflects the expected shape. */
+async function parseMetaJson<T extends object>(res: Response): Promise<T> {
+  // `Response.json()` returns `unknown` in strict TS — cast via a
+  // Record<string, unknown> structural narrowing rather than `as any`.
+  const raw: unknown = await res.json()
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new TypeError('Unexpected Meta API response shape')
+  }
+  return raw as T
+}
 
 const instagram = new Hono<AuthEnv>()
 
@@ -58,11 +120,11 @@ instagram.get('/', async (c) => {
 
             const res = await fetch(metaUrl)
             if (res.ok) {
-              const metaData = await res.json()
+              const metaData = await parseMetaJson<MetaProfileResponse>(res)
               profile_picture_url = metaData.profile_picture_url ?? null
               displayName = metaData.name ?? null
               followers_count = metaData.followers_count ?? null
-              follows_count = metaData.follows_count ?? null  
+              follows_count = metaData.follows_count ?? null
               media_count = metaData.media_count ?? null
             }
           }
@@ -160,7 +222,7 @@ instagram.get('/:id/media', async (c) => {
 
     // 5. Request media from Meta
     const response = await fetch(metaUrl)
-    const data = await response.json()
+    const data = await parseMetaJson<MetaMediaResponse>(response)
 
     if (!response.ok) {
       console.error('Meta media API error:', data)
