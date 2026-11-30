@@ -62,7 +62,7 @@ type MetaInstagramAccountsResponse = {
   };
 };
 
-async function metaGet<T>(
+async function metaGet<T extends object>(
   path: string,
   params: Record<string, string>,
 ): Promise<T> {
@@ -76,16 +76,30 @@ async function metaGet<T>(
 
   const response = await fetch(url);
 
-  const data = await response.json();
+  const raw: unknown = await response.json();
 
-  if (!response.ok || data.error) {
+  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
+    throw new TypeError("Unexpected Meta API response shape");
+  }
+
+  // Narrow to a plain object so we can inspect the error field safely.
+  const data = raw as Record<string, unknown>;
+
+  if (!response.ok || data["error"] !== undefined) {
+    const errObj = data["error"];
     const message =
-      data.error?.message ?? "Meta API request failed";
+      errObj !== null &&
+      typeof errObj === "object" &&
+      !Array.isArray(errObj) &&
+      "message" in errObj &&
+      typeof (errObj as Record<string, unknown>)["message"] === "string"
+        ? (errObj as Record<string, unknown>)["message"] as string
+        : "Meta API request failed";
 
     throw new Error(`Meta API error: ${message}`);
   }
 
-  return data as T;
+  return data as unknown as T;
 }
 
 // Exchange the authorization code for a Business Integration

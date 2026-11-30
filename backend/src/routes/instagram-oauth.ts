@@ -157,6 +157,10 @@ await db.transaction(async (tx) => {
       id: instagramConnections.id,
     });
 
+  if (!connection) {
+    throw new Error("Failed to insert Instagram connection — no row returned.");
+  }
+
   for (const account of accounts) {
     const [existing] = await tx
       .select({
