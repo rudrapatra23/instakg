@@ -54,7 +54,4 @@ app.route("/api/instagram", instagramOauth);
 app.route("/api/automations", automations);
 
 
-export default {
-  port: 3001,
-  fetch: app.fetch,
-};
+export default app;
