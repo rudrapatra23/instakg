@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { authMiddleware, type AuthEnv } from "./middleware/auth.ts";
+import { authMiddleware, type AuthEnv } from "./middleware/auth";
 import instagram from "./routes/instagram";
 import instagramOauth from "./routes/instagram-oauth";
 import automations from './routes/automations'

@@ -1,16 +1,33 @@
-import { drizzle } from 'drizzle-orm/postgres-js'
+import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import postgres from 'postgres'
 
 import * as schema from './schema'
 
-const connectionString = process.env.DATABASE_URL
+type Database = PostgresJsDatabase<typeof schema>
 
-if (!connectionString) {
-  throw new Error('DATABASE_URL is missing')
+let instance: Database | undefined
+
+export function getDb(): Database {
+  if (instance) return instance
+
+  const connectionString = process.env.DATABASE_URL
+
+  if (!connectionString) {
+    throw new Error('DATABASE_URL is missing')
+  }
+
+  const client = postgres(connectionString, {
+    prepare: false,
+  })
+
+  instance = drizzle(client, { schema })
+  return instance
 }
 
-const client = postgres(connectionString, {
-  prepare: false,
+export const db = new Proxy({} as Database, {
+  get(_target, prop) {
+    const real = getDb()
+    const value = Reflect.get(real, prop, real)
+    return typeof value === 'function' ? value.bind(real) : value
+  },
 })
-
-export const db = drizzle(client, { schema })

@@ -4,22 +4,31 @@ import {
   randomBytes,
 } from "node:crypto";
 
-const encryptionKey = process.env.TOKEN_ENCRYPTION_KEY;
+let cachedKey: Buffer | undefined;
 
-if (!encryptionKey) {
-  throw new Error("TOKEN_ENCRYPTION_KEY is missing");
-}
+function getKey(): Buffer {
+  if (cachedKey) return cachedKey;
 
-const key = Buffer.from(encryptionKey, "base64");
+  const encryptionKey = process.env.TOKEN_ENCRYPTION_KEY;
 
-if (key.length !== 32) {
-  throw new Error("TOKEN_ENCRYPTION_KEY must decode to exactly 32 bytes");
+  if (!encryptionKey) {
+    throw new Error("TOKEN_ENCRYPTION_KEY is missing");
+  }
+
+  const key = Buffer.from(encryptionKey, "base64");
+
+  if (key.length !== 32) {
+    throw new Error("TOKEN_ENCRYPTION_KEY must decode to exactly 32 bytes");
+  }
+
+  cachedKey = key;
+  return key;
 }
 
 export function encryptToken(token: string): string {
   const iv = randomBytes(12);
 
-  const cipher = createCipheriv("aes-256-gcm", key, iv);
+  const cipher = createCipheriv("aes-256-gcm", getKey(), iv);
 
   const encrypted = Buffer.concat([
     cipher.update(token, "utf8"),
@@ -51,7 +60,7 @@ export function decryptToken(encryptedToken: string): string {
 
   const decipher = createDecipheriv(
     "aes-256-gcm",
-    key,
+    getKey(),
     Buffer.from(ivEncoded, "base64"),
   );
 
